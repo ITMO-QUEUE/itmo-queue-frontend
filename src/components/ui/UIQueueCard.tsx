@@ -7,6 +7,10 @@ import { UIButton, UIButtonTone } from './UIButton'
 
 export type UIQueueCardProps = {
 	queue: QueueDetail
+
+	isNearest?: boolean
+	isMoveUsed?: boolean
+
 	onOpenQueue: () => void
 	actionLabel?: string
 	hideRegistrationStatus?: boolean
