@@ -27,30 +27,33 @@ const registrationOptions = [
 ]
 
 interface QueueSearchProps {
-	onSearch: (value: string) => void
+	onSearch: ( value: string ) => void
 	onReset: () => void
 }
 
-const QueueSearch = ({ onSearch, onReset }: QueueSearchProps) => {
+const QueueSearch = ( { onSearch, onReset }: QueueSearchProps ) => {
 	const searchId = useId()
-	const [input, setInput] = useState('')
+	const [ input, setInput ] = useState( '' )
 
 	return (
 		<form
 			className='flex flex-col gap-3'
-			onSubmit={event => {
+			onSubmit={ event => {
 				event.preventDefault()
-				onSearch(input.trim())
-			}}
+				onSearch( input.trim() )
+			} }
 		>
-			<label htmlFor={searchId} className='text-label'>
+			<label
+				htmlFor={ searchId }
+				className='text-label'
+			>
 				Поиск
 			</label>
 			<input
-				id={searchId}
+				id={ searchId }
 				type='search'
-				value={input}
-				onChange={event => setInput(event.target.value)}
+				value={ input }
+				onChange={ event => setInput( event.target.value ) }
 				placeholder='Дисциплина или преподаватель'
 				className='h-11 w-full rounded-control border border-border-control bg-bg-surface px-3 text-body text-text-primary'
 			/>
@@ -63,10 +66,10 @@ const QueueSearch = ({ onSearch, onReset }: QueueSearchProps) => {
 				</button>
 				<button
 					type='button'
-					onClick={() => {
-						setInput('')
+					onClick={ () => {
+						setInput( '' )
 						onReset()
-					}}
+					} }
 					className='cursor-pointer rounded-control border border-border-control px-4 py-2'
 				>
 					Сбросить фильтры
@@ -79,45 +82,41 @@ const QueueSearch = ({ onSearch, onReset }: QueueSearchProps) => {
 interface QueueFilterFieldsProps {
 	stage: StageFilter
 	registration: RegistrationFilter
-	onStageChange: (value: StageFilter) => void
-	onRegistrationChange: (value: RegistrationFilter) => void
+	onStageChange: ( value: StageFilter ) => void
+	onRegistrationChange: ( value: RegistrationFilter ) => void
 }
 
-const QueueFilterFields = ({
+const QueueFilterFields = ( {
 	stage,
 	registration,
 	onStageChange,
 	onRegistrationChange
-}: QueueFilterFieldsProps) => (
+}: QueueFilterFieldsProps ) => (
 	<div className='contents'>
 		<UISelect
 			label='Этап сеанса'
-			value={stage}
-			options={stageOptions}
-			onChange={value => {
+			value={ stage }
+			options={ stageOptions }
+			onChange={ value => {
 				if (
 					value === 'all' ||
 					value === 'preliminary' ||
 					value === 'active'
 				) {
-					onStageChange(value)
+					onStageChange( value )
 				}
-			}}
+			} }
 			fullWidth
 		/>
 		<UISelect
 			label='Запись'
-			value={registration}
-			options={registrationOptions}
-			onChange={value => {
-				if (
-					value === 'all' ||
-					value === 'open' ||
-					value === 'closed'
-				) {
-					onRegistrationChange(value)
+			value={ registration }
+			options={ registrationOptions }
+			onChange={ value => {
+				if ( value === 'all' || value === 'open' || value === 'closed' ) {
+					onRegistrationChange( value )
 				}
-			}}
+			} }
 			fullWidth
 		/>
 	</div>
@@ -128,10 +127,10 @@ interface QueueResultsProps {
 	onReset: () => void
 }
 
-const QueueResults = ({ queues, onReset }: QueueResultsProps) => (
+const QueueResults = ( { queues, onReset }: QueueResultsProps ) => (
 	<>
-		<p>Получено очередей: {queues.length}</p>
-		{queues.length === 0 && (
+		<p>Получено очередей: { queues.length }</p>
+		{ queues.length === 0 && (
 			<div className='rounded-card bg-bg-surface p-6'>
 				<p className='text-section'>Очереди не найдены</p>
 				<p className='mt-2 text-small text-text-secondary'>
@@ -139,28 +138,32 @@ const QueueResults = ({ queues, onReset }: QueueResultsProps) => (
 				</p>
 				<button
 					type='button'
-					onClick={onReset}
+					onClick={ onReset }
 					className='mt-4 cursor-pointer text-action-primary'
 				>
 					Сбросить фильтры
 				</button>
 			</div>
-		)}
+		) }
 		<div className='grid gap-6'>
-			{queues.map(queue => (
-				<QueueCatalogCard key={queue.id} queue={queue} />
-			))}
+			{ queues.map( queue => (
+				<QueueCatalogCard
+					key={ queue.id }
+					queue={ queue }
+				/>
+			) ) }
 		</div>
 	</>
 )
 
 const StudentQueueList = () => {
-	const [search, setSearch] = useState('')
-	const [stage, setStage] = useState<StageFilter>('all')
-	const [registration, setRegistration] = useState<RegistrationFilter>('all')
-	const [discipline, setDiscipline] = useState('all')
-	const [stream, setStream] = useState('all')
-	const [resetVersion, setResetVersion] = useState(0)
+	const [ search, setSearch ] = useState( '' )
+	const [ stage, setStage ] = useState< StageFilter >( 'all' )
+	const [ registration, setRegistration ] =
+		useState< RegistrationFilter >( 'all' )
+	const [ discipline, setDiscipline ] = useState( 'all' )
+	const [ stream, setStream ] = useState( 'all' )
+	const [ resetVersion, setResetVersion ] = useState( 0 )
 
 	const filters: QueueFilters = {
 		search: search || undefined,
@@ -171,18 +174,23 @@ const StudentQueueList = () => {
 			registration === 'all' ? undefined : registration === 'open'
 	}
 
-	const { data: queues, isPending, isError, refetch } = useQuery({
-		queryKey: ['student-queue-search', 'available', filters],
-		queryFn: ({ signal }) => getAvailableQueues(filters, signal)
-	})
+	const {
+		data: queues,
+		isPending,
+		isError,
+		refetch
+	} = useQuery( {
+		queryKey: [ 'student-queue-search', 'available', filters ],
+		queryFn: ( { signal } ) => getAvailableQueues( filters, signal )
+	} )
 
 	const resetFilters = () => {
-		setSearch('')
-		setStage('all')
-		setRegistration('all')
-		setDiscipline('all')
-		setStream('all')
-		setResetVersion(version => version + 1)
+		setSearch( '' )
+		setStage( 'all' )
+		setRegistration( 'all' )
+		setDiscipline( 'all' )
+		setStream( 'all' )
+		setResetVersion( version => version + 1 )
 	}
 
 	return (
@@ -191,36 +199,39 @@ const StudentQueueList = () => {
 			subtitle='Доступные предварительные и активные сеансы'
 		>
 			<QueueSearch
-				key={resetVersion}
-				onSearch={setSearch}
-				onReset={resetFilters}
+				key={ resetVersion }
+				onSearch={ setSearch }
+				onReset={ resetFilters }
 			/>
 			<QueueReferenceFilters
-	discipline={discipline}
-	stream={stream}
-	onDisciplineChange={setDiscipline}
-	onStreamChange={setStream}
->
-	<QueueFilterFields
-		stage={stage}
-		registration={registration}
-		onStageChange={setStage}
-		onRegistrationChange={setRegistration}
-	/>
-</QueueReferenceFilters>
-			{isPending && <p>Загрузка очередей…</p>}
-			{isError && (
+				discipline={ discipline }
+				stream={ stream }
+				onDisciplineChange={ setDiscipline }
+				onStreamChange={ setStream }
+			>
+				<QueueFilterFields
+					stage={ stage }
+					registration={ registration }
+					onStageChange={ setStage }
+					onRegistrationChange={ setRegistration }
+				/>
+			</QueueReferenceFilters>
+			{ isPending && <p>Загрузка очередей…</p> }
+			{ isError && (
 				<button
 					type='button'
-					onClick={() => refetch()}
+					onClick={ () => refetch() }
 					className='cursor-pointer self-start text-action-primary'
 				>
 					Не удалось загрузить очереди. Повторить
 				</button>
-			)}
-			{queues && (
-				<QueueResults queues={queues} onReset={resetFilters} />
-			)}
+			) }
+			{ queues && (
+				<QueueResults
+					queues={ queues }
+					onReset={ resetFilters }
+				/>
+			) }
 		</Page>
 	)
 }
