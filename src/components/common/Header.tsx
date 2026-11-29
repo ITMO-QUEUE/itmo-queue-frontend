@@ -1,5 +1,5 @@
 import { Bell, UserRound } from 'lucide-react'
-import { Link, matchPath, useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useAuthStore } from '../../stores/useAuthStore'
 import { UIButton, UIButtonTone } from '../ui/UIButton'
 
@@ -37,6 +37,7 @@ const getHeaderTitle = ( pathname: string ): string => {
 	return ''
 }
 
+const TRAILING_SLASHES = /\/+$/
 export const Header = () => {
 	const user = useAuthStore( state => state.user )
 	const { pathname } = useLocation()
