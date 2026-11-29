@@ -9,7 +9,6 @@ export type UIQueueCardProps = {
 	isMoveUsed?: boolean
 
 	studentQueue: StudentQueues
-	
 
 	onOpenQueue: () => void
 	onMoveToEnd: () => void

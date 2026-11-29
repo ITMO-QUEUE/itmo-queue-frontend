@@ -53,13 +53,19 @@ export const TeacherQueue = ( {
 					<h2 className='text-subheading font-bold break-words'>
 						{ queue.subject }
 					</h2>
-					{ queue.workTitles.length > 0 && <p className='text-label font-bold'>{ queue.workTitles.join( ', ' ) }</p> }
+					{ queue.workTitles.length > 0 && (
+						<p className='text-label font-bold'>
+							{ queue.workTitles.join( ', ' ) }
+						</p>
+					) }
 					<p className='text-body'>
 						{ queue.status === QueueStatus.PREREGISTRATION
 							? 'Защита ещё не началась'
 							: STAGE_LABELS[ queue.status ] }
 					</p>
-					<div className={ `flex flex-col gap-1 text-small ${ isNearest ? 'text-text-inverse' : 'text-text-secondary' }` }>
+					<div
+						className={ `flex flex-col gap-1 text-small ${ isNearest ? 'text-text-inverse' : 'text-text-secondary' }` }
+					>
 						<p>
 							{ dateFormatter.format( queue.startsAt ) } ·{ ' ' }
 							{ timeFormatter.format( queue.startsAt ) }–
@@ -95,7 +101,7 @@ export const TeacherQueue = ( {
 						}
 					/>
 				</div>
-			</div>			
+			</div>
 		</section>
 	)
 }
