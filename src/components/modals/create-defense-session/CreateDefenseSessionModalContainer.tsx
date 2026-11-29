@@ -1,7 +1,7 @@
 // components/modals/containers/CreateDefenseSessionModalContainer.tsx
 import { useQuery } from '@tanstack/react-query'
 import {
-	// createQueueSession,
+	createQueueSession,
 	getSessionOptions
 } from '../../../app/api/queues/queues.api'
 import { CreateDefenseSessionModal } from '../../../features/queue-teacher/components/CreateDefenseSessionModal'
@@ -48,9 +48,7 @@ export const CreateDefenseSessionModalContainer = ( { onClose }: Props ) => {
 			disciplines={ sessionOptions.disciplines }
 			onClose={ onClose }
 			onSubmit={ async payload => {
-				// TODO: убедиться, что контракт с новым API соблюдён, потом можно снять коммент
-				// await createQueueSession( payload )
-				console.log( payload )
+				await createQueueSession( payload )
 			} }
 		/>
 	)

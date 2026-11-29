@@ -40,7 +40,7 @@ export interface CreateDefenseSessionPayload {
 	avg_duration_min: number
 	quota: number
 
-	registration_open?: boolean
+	registration_open: boolean
 
 	discipline_id: string
 	teacher_ids: string[]
