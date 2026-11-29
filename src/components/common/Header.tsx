@@ -1,29 +1,70 @@
+import { Bell, UserRound } from 'lucide-react'
+import { Link, matchPath, useLocation } from 'react-router'
 import { useAuthStore } from '../../stores/useAuthStore'
-import { MyBreadcrumb } from './MyBreadcrumb'
+import { UIButton, UIButtonTone } from '../ui/UIButton'
+
+export const HeaderTitleWildcardDictionary: Record<string, string> = {
+	'/student/me/queues': 'Мои записи',
+	'/student/queues': 'Найти очередь',
+	'/student/queues/*': 'Очередь на защиту',
+	'*/history': 'История',
+	'*/profile': 'Профиль',
+	'/teacher/queues': 'Мои очереди',
+	'/teacher/queues/*': 'Управление сеансом',
+	'/admin/users/create': 'Пользователи / Создание аккаунта',
+	'/admin/users': 'Пользователи'
+}
+
+const getHeaderTitle = (pathname: string): string => {
+	const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+
+	const sortedEntries = Object.entries(HeaderTitleWildcardDictionary).sort(
+		([patternA], [patternB]) => patternB.length - patternA.length
+	)
+
+	for (const [pattern, title] of sortedEntries) {
+		const regexPattern =
+			'^' +
+			pattern
+				.replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+				.replace(/\*/g, '.*') +
+			'$'
+
+		if (new RegExp(regexPattern).test(cleanPath)) {
+			return title
+		}
+	}
+
+	return ''
+}
+
 
 export const Header = () => {
-	const { user } = useAuthStore()
-	const { name, type } = user || { name: 'Джон Дое', type: 'student' }
-	const shownType = type === 'student' ? 'Студент' : 'Преподаватель'
-	const initials = name
-		.split( ' ' )
-		.map( n => n[ 0 ] )
-		.join( '' )
-		.toUpperCase()
+	const user = useAuthStore(state => state.user)
+	const { pathname } = useLocation()
+
+	const title = getHeaderTitle(pathname)
+	const profilePath = user?.role ? `/${user.role}/profile` : '/student/profile'
 
 	return (
-		<div className='p-6 w-full grid grid-cols-2'>
-			<div className='flex justify-start'>
-				<MyBreadcrumb />
-			</div>
-			<div className='flex gap-6 justify-end align-center text-text-primary text-sm'>
-				<button className='cursor-pointer'>Уведомления</button>
-				<div className='p-2 rounded-full bg-bg-selected flex justify-center items-center text-text-primary font-bold'>
-					{ initials }
-				</div>
-				<span className='h-full flex items-center'>
-					{ name } · { shownType }
-				</span>
+		<div className='flex w-full items-center justify-between gap-4 bg-bg-surface px-6 py-4 text-text-primary'>
+			<span className='text-subheading'>{title}</span>
+
+			<div className='flex shrink-0 items-center gap-6'>
+				<UIButton
+					label='Уведомления'
+					tone={UIButtonTone.GHOST}
+					icon={<Bell size={20} aria-hidden='true' />}
+					iconOnly
+				/>
+
+				<Link
+					to={profilePath}
+					className='flex items-center gap-2 text-label'
+				>
+					<UserRound size={20} aria-hidden='true' />
+					Профиль
+				</Link>
 			</div>
 		</div>
 	)

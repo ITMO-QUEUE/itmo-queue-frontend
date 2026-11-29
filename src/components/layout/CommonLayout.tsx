@@ -32,11 +32,6 @@ const NAVIGATION_BY_ROLE: Record< UserRole, NavItemConfig[] > = {
 			label: 'История',
 			path: '/student/history',
 			icon: HistoryIcon
-		},
-		{
-			label: 'Профиль',
-			path: '/student/profile',
-			icon: ProfileIcon
 		}
 	],
 	teacher: [
@@ -44,22 +39,12 @@ const NAVIGATION_BY_ROLE: Record< UserRole, NavItemConfig[] > = {
 			label: 'Мои очереди',
 			path: '/teacher/queues',
 			icon: QueueIcon
-		},
-		{
-			label: 'Профиль',
-			path: '/teacher/profile',
-			icon: ProfileIcon
 		}
 	],
 	admin: [
 		{
 			label: 'Пользователи',
 			path: '/admin/users',
-			icon: ProfileIcon
-		},
-		{
-			label: 'Профиль',
-			path: '/admin/profile',
 			icon: ProfileIcon
 		}
 	]
