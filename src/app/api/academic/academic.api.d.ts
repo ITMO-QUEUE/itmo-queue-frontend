@@ -18,3 +18,10 @@ export type GetStudentHistoryParams = paths[
 export type GetStudentQueuesParams = paths[
 	'/api/v1/students/{student_id}/queues'
 ][ 'get' ][ 'parameters' ][ 'query' ]
+
+export interface DisciplineWork {
+	id: string
+	discipline_id: string
+	title: string
+	order_no?: number
+}

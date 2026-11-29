@@ -92,7 +92,7 @@ const UpcomingQueues = ( { queues }: { queues: QueueDetail[] } ) => {
 	return (
 		<section className='flex flex-col gap-6'>
 			<h2 className='text-section'>Остальные записи</h2>
-			<div className='grid gap-4 sm:max-w-[44rem] sm:grid-cols-2'>
+			<div className='grid gap-4 sm:max-w-176 sm:grid-cols-2'>
 				<UISelect
 					fullWidth
 					label='Дисциплина'

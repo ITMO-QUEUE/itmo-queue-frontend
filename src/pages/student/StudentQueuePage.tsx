@@ -49,14 +49,14 @@ const QueueParticipantRow = ( {
 			{ participant.position ?? '—' }
 		</span>
 		<div className='min-w-0'>
-			<p className='break-words text-label'>
+			<p className='wrap-break-word text-label'>
 				{ participant.student_name }
 				{ isCurrent && ' · Вы' }
 			</p>
 			{ participant.works.map( work => (
 				<p
 					key={ work.work_id }
-					className='break-words text-caption text-text-secondary'
+					className='wrap-break-word text-caption text-text-secondary'
 				>
 					{ work.title } · приоритет { work.priority }
 				</p>
