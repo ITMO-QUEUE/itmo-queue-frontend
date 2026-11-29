@@ -33,27 +33,24 @@ export const getQueues = async (
 	return data
 }
 
-export const getAllWorks = (): Promise<WorkRead[]> => {
-	const loadPage = async (offset: number): Promise<WorkRead[]> => {
+export const getAllWorks = (): Promise< WorkRead[] > => {
+	const loadPage = async ( offset: number ): Promise< WorkRead[] > => {
 		const limit = 100
 
-		const { data } = await apiClient.get<WorkRead[]>(
-			'/api/v1/works',
-			{
-				params: { limit, offset }
-			}
-		)
+		const { data } = await apiClient.get< WorkRead[] >( '/api/v1/works', {
+			params: { limit, offset }
+		} )
 
-		if (data.length < limit) {
+		if ( data.length < limit ) {
 			return data
 		}
 
-		const remaining = await loadPage(offset + data.length)
+		const remaining = await loadPage( offset + data.length )
 
-		return [...data, ...remaining]
+		return [ ...data, ...remaining ]
 	}
 
-	return loadPage(0)
+	return loadPage( 0 )
 }
 
 export const createWork = async (
@@ -374,9 +371,9 @@ export const liftStudentBan = async (
 export const updateMyEntryWorks = async (
 	queueId: string,
 	payload: Enrollment
-): Promise<Participant> => {
-	const { data } = await apiClient.patch<Participant>(
-		`/api/v1/queues/${queueId}/entries/me`,
+): Promise< Participant > => {
+	const { data } = await apiClient.patch< Participant >(
+		`/api/v1/queues/${ queueId }/entries/me`,
 		payload
 	)
 

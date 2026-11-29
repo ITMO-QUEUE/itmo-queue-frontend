@@ -1,15 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { useId, useState } from 'react'
-import { Outlet, useParams } from 'react-router'
+import { Outlet, useNavigate, useParams } from 'react-router'
 import { Page } from '../../components/common/Page'
 import { UIButton, UIButtonTone } from '../../components/ui/UIButton'
+import { UIQueueCard } from '../../components/ui/UIQueueCard'
 import { UISelect } from '../../components/ui/UISelect'
 import {
 	getAvailableQueues,
 	type QueueFilters,
 	type QueueList
 } from '../../features/queues/api/getQueues'
-import { QueueCatalogCard } from '../../features/queues/components/QueueCatalogCard'
 import { QueueReferenceFilters } from '../../features/queues/components/QueueReferenceFilters'
 
 type StageFilter = 'all' | 'preliminary' | 'active'
@@ -127,33 +127,38 @@ interface QueueResultsProps {
 	onReset: () => void
 }
 
-const QueueResults = ( { queues, onReset }: QueueResultsProps ) => (
-	<>
-		<p>Получено очередей: { queues.length }</p>
-		{ queues.length === 0 && (
-			<div className='rounded-card bg-bg-surface p-6'>
-				<p className='text-section'>Очереди не найдены</p>
-				<p className='mt-2 text-small text-text-secondary'>
-					Измените запрос или сбросьте фильтры.
-				</p>
-				<UIButton
-					label='Сбросить фильтры'
-					tone={ UIButtonTone.GHOST }
-					onClick={ onReset }
-					compact
-				/>
+const QueueResults = ( { queues, onReset }: QueueResultsProps ) => {
+	const navigate = useNavigate()
+
+	return (
+		<>
+			<p>Получено очередей: { queues.length }</p>
+			{ queues.length === 0 && (
+				<div className='rounded-card bg-bg-surface p-6'>
+					<p className='text-section'>Очереди не найдены</p>
+					<p className='mt-2 text-small text-text-secondary'>
+						Измените запрос или сбросьте фильтры.
+					</p>
+					<UIButton
+						label='Сбросить фильтры'
+						tone={ UIButtonTone.GHOST }
+						onClick={ onReset }
+						compact
+					/>
+				</div>
+			) }
+			<div className='grid gap-6'>
+				{ queues.map( queue => (
+					<UIQueueCard
+						key={ queue.id }
+						queue={ queue }
+						onOpenQueue={ () => navigate( String( queue.id ) ) }
+					/>
+				) ) }
 			</div>
-		) }
-		<div className='grid gap-6'>
-			{ queues.map( queue => (
-				<QueueCatalogCard
-					key={ queue.id }
-					queue={ queue }
-				/>
-			) ) }
-		</div>
-	</>
-)
+		</>
+	)
+}
 
 const StudentQueueList = () => {
 	const [ search, setSearch ] = useState( '' )
@@ -235,6 +240,7 @@ const StudentQueueList = () => {
 		</Page>
 	)
 }
+
 export const StudentQueuesPage = () => {
 	const { queueId } = useParams()
 

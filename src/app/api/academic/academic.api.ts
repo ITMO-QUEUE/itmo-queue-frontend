@@ -1,5 +1,6 @@
 import { apiClient } from '../../../libs/axios'
 import type {
+	DisciplineWork,
 	GetMyHistoryParams,
 	GetStudentHistoryParams,
 	GetStudentQueuesParams,
@@ -69,5 +70,21 @@ export const getStudentQueues = async (
 		`/api/v1/students/${ studentId }/queues`,
 		{ params }
 	)
+	return data
+}
+
+// ============================================================================
+// РАБОТЫ ДИСЦИПЛИН (WORKS)
+// ============================================================================
+
+export const getWorksByDiscipline = async (
+	disciplineId: string,
+	signal?: AbortSignal
+): Promise< DisciplineWork[] > => {
+	// Получает список работ по идентификатору дисциплины
+	const { data } = await apiClient.get< DisciplineWork[] >( '/api/v1/works', {
+		params: { discipline_id: disciplineId },
+		signal
+	} )
 	return data
 }

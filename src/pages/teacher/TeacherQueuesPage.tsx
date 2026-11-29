@@ -1,17 +1,13 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Outlet, useNavigate, useParams } from 'react-router'
-import { getAllWorks, getMyQueues } from '../../app/api/queues/queues.api'
+import { getMyQueues } from '../../app/api/queues/queues.api'
 import type { QueueDetail } from '../../app/api/queues/queues.api.d'
 import { Page } from '../../components/common/Page.tsx'
 import { UIButton, UIButtonTone } from '../../components/ui/UIButton'
-import { QueueStatus } from '../../components/ui/UIQueueStatus'
 import { UISelect, type UISelectOption } from '../../components/ui/UISelect'
 import { UITab } from '../../components/ui/UITab'
-import {
-	TeacherQueue,
-	type TeacherQueueProps
-} from '../../features/queue-teacher/components/TeacherQueue'
+import { TeacherQueue } from '../../features/queue-teacher/components/TeacherQueue'
 
 const TABS = [
 	{
@@ -26,19 +22,25 @@ const TABS = [
 	}
 ]
 
-const STAGE_LABELS = {
-	[ QueueStatus.PREREGISTRATION ]: 'Предварительная запись',
-	[ QueueStatus.ACTIVE ]: 'Активная защита',
-	[ QueueStatus.COMPLETED ]: 'Завершён'
+const STAGE_LABELS: Record<
+	Exclude< QueueDetail[ 'stage' ], 'finished' >,
+	string
+> = {
+	preliminary: 'Предварительная запись',
+	active: 'Активная защита'
 }
+
 const dateFormatter = new Intl.DateTimeFormat( 'ru-RU', {
 	day: 'numeric',
 	month: 'long',
 	year: 'numeric'
 } )
+
 const dateKey = ( date: Date ) =>
 	`${ date.getFullYear() }-${ date.getMonth() + 1 }-${ date.getDate() }`
+
 const resetOption = { value: '', label: 'Сбросить фильтр' }
+
 const STAGES: UISelectOption[] = [
 	...Object.entries( STAGE_LABELS ).map( ( [ value, label ] ) => ( {
 		value,
@@ -48,37 +50,6 @@ const STAGES: UISelectOption[] = [
 ]
 
 const PAGE_SIZE = 50
-const queueStatuses = {
-	preliminary: QueueStatus.PREREGISTRATION,
-	active: QueueStatus.ACTIVE,
-	finished: QueueStatus.COMPLETED
-} satisfies Record<
-	QueueDetail[ 'stage' ],
-	TeacherQueueProps[ 'teacherQueue' ][ 'status' ]
->
-
-const toTeacherQueue = (
-	detail: QueueDetail,
-	workTitles: ReadonlyMap< string, string >
-): TeacherQueueProps[ 'teacherQueue' ] => ( {
-	id: detail.id,
-	// Карточка пока использует enum дисциплин, API возвращает произвольное название.
-	subject: detail.discipline_name as TeacherQueueProps[ 'teacherQueue' ][
-		'subject'
-	],
-	teachers: detail.teachers.map( teacher => teacher.name ),
-	startsAt: new Date( detail.planned_start ),
-	endsAt: new Date( detail.planned_end ),
-	status: queueStatuses[ detail.stage ],
-	isRegistrationOpen: detail.registration_open,
-	studentsMax: detail.quota,
-	auditorium: detail.location ?? '',
-	workTitles: [ ...detail.works ]
-		.sort( ( a, b ) => a.priority - b.priority )
-		.map(
-			work => workTitles.get( work.work_id ) ?? 'Название работы недоступно'
-		)
-} )
 
 export const TeacherQueuesPage = () => {
 	const navigate = useNavigate()
@@ -107,19 +78,6 @@ export const TeacherQueuesPage = () => {
 		enabled: ! queueId
 	} )
 
-	const { data: works } = useQuery( {
-		queryKey: [ 'teacher', 'works' ],
-		queryFn: getAllWorks,
-		enabled:
-			! queueId &&
-			!! data?.pages.some( page =>
-				page.some( queue => queue.works.length > 0 )
-			)
-	} )
-	const workTitles = new Map(
-		works?.map( work => [ work.id, work.title ] as const )
-	)
-
 	// Фильтры локальные: догружаем все страницы, показывая полученные сразу.
 	useEffect( () => {
 		if ( ! queueId && hasNextPage && ! isFetching && ! isError ) {
@@ -130,28 +88,36 @@ export const TeacherQueuesPage = () => {
 	const loadedQueues = Array.from(
 		new Map(
 			( data?.pages.flat() ?? [] ).map( queue => [ queue.id, queue ] )
-		).values(),
-		detail => toTeacherQueue( detail, workTitles )
+		).values()
 	)
+
 	const subjects: UISelectOption[] = [
 		...Array.from(
-			new Set( loadedQueues.map( queue => queue.subject ) ),
+			new Set( loadedQueues.map( queue => queue.discipline_name ) ),
 			discipline => ( { value: discipline, label: discipline } )
 		),
 		resetOption
 	]
+
 	const dates: UISelectOption[] = [
 		...Array.from(
 			new Map(
 				[ ...loadedQueues ]
-					.sort( ( a, b ) => a.startsAt.getTime() - b.startsAt.getTime() )
-					.map( queue => [
-						dateKey( queue.startsAt ),
-						{
-							value: dateKey( queue.startsAt ),
-							label: dateFormatter.format( queue.startsAt )
-						}
-					] )
+					.sort(
+						( a, b ) =>
+							new Date( a.planned_start ).getTime() -
+							new Date( b.planned_start ).getTime()
+					)
+					.map( queue => {
+						const start = new Date( queue.planned_start )
+						return [
+							dateKey( start ),
+							{
+								value: dateKey( start ),
+								label: dateFormatter.format( start )
+							}
+						]
+					} )
 			).values()
 		),
 		resetOption
@@ -159,21 +125,24 @@ export const TeacherQueuesPage = () => {
 
 	const queues = [ ...loadedQueues ]
 		.filter(
-			queue =>
-				( queue.status === QueueStatus.COMPLETED ) ===
-				( activeTab === 'archive' )
+			queue => ( queue.stage === 'finished' ) === ( activeTab === 'archive' )
 		)
-		.sort( ( a, b ) => a.startsAt.getTime() - b.startsAt.getTime() )
+		.sort(
+			( a, b ) =>
+				new Date( a.planned_start ).getTime() -
+				new Date( b.planned_start ).getTime()
+		)
+
 	const visibleQueues =
 		activeTab === 'archive'
 			? queues
 			: queues.filter(
 					queue =>
-						( ! subject || queue.subject === subject ) &&
-						( ! date || dateKey( queue.startsAt ) === date ) &&
-						( ! stage || queue.status === stage )
+						( ! subject || queue.discipline_name === subject ) &&
+						( ! date || dateKey( new Date( queue.planned_start ) ) === date ) &&
+						( ! stage || queue.stage === stage )
 				)
-	const nearestId = visibleQueues[ 0 ]?.id
+
 	const searchParams = [
 		{
 			id: 'discipline',
@@ -272,8 +241,7 @@ export const TeacherQueuesPage = () => {
 				{ visibleQueues.map( queue => (
 					<TeacherQueue
 						key={ queue.id }
-						teacherQueue={ queue }
-						isNearest={ activeTab === 'current' && queue.id === nearestId }
+						queue={ queue }
 						onOpenQueue={ () => navigate( `/teacher/queues/${ queue.id }` ) }
 					/>
 				) ) }

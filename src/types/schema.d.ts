@@ -660,6 +660,23 @@ export interface paths {
 		patch?: never
 		trace?: never
 	}
+	'/api/v1/queues/{queue_id}/positions': {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
+		/** Queue Positions */
+		get: operations[ 'listQueuePositions' ]
+		put?: never
+		post?: never
+		delete?: never
+		options?: never
+		head?: never
+		patch?: never
+		trace?: never
+	}
 	'/api/v1/me/queues': {
 		parameters: {
 			query?: never
@@ -1262,6 +1279,41 @@ export interface components {
 				| 'next'
 				| 'estimate'
 				| 'waiting_for_start'
+		}
+		/** QueuePosition */
+		QueuePosition: {
+			/**
+			 * Position Id
+			 * Format: uuid
+			 */
+			position_id: string
+			/**
+			 * Student Id
+			 * Format: uuid
+			 */
+			student_id: string
+			/** Student Name */
+			student_name: string
+			/**
+			 * Work Id
+			 * Format: uuid
+			 */
+			work_id: string
+			/** Work Title */
+			work_title: string
+			/** Work Number */
+			work_number: number
+			/** Priority */
+			priority: number
+			/** Position */
+			position: number | null
+			status: components[ 'schemas' ][ 'EntryStatus' ]
+			/** Is Reserve */
+			is_reserve: boolean
+			/** Is Top3 */
+			is_top3: boolean
+			/** Artifact Url */
+			artifact_url?: string | null
 		}
 		/**
 		 * QueueStage
@@ -5239,6 +5291,73 @@ export interface operations {
 				}
 				content: {
 					'application/json': components[ 'schemas' ][ 'UserProfile' ]
+				}
+			}
+			/** @description Authentication required */
+			401: {
+				headers: {
+					[ name: string ]: unknown
+				}
+				content: {
+					'application/json': components[ 'schemas' ][ 'ErrorResponse' ]
+				}
+			}
+			/** @description Action not permitted for this user */
+			403: {
+				headers: {
+					[ name: string ]: unknown
+				}
+				content: {
+					'application/json': components[ 'schemas' ][ 'ErrorResponse' ]
+				}
+			}
+			/** @description Resource not found or unavailable */
+			404: {
+				headers: {
+					[ name: string ]: unknown
+				}
+				content: {
+					'application/json': components[ 'schemas' ][ 'ErrorResponse' ]
+				}
+			}
+			/** @description Conflict with current state */
+			409: {
+				headers: {
+					[ name: string ]: unknown
+				}
+				content: {
+					'application/json': components[ 'schemas' ][ 'ErrorResponse' ]
+				}
+			}
+			/** @description Invalid request */
+			422: {
+				headers: {
+					[ name: string ]: unknown
+				}
+				content: {
+					'application/json': components[ 'schemas' ][ 'ErrorResponse' ]
+				}
+			}
+		}
+	}
+	listQueuePositions: {
+		parameters: {
+			query?: never
+			header?: never
+			path: {
+				queue_id: string
+			}
+			cookie?: never
+		}
+		requestBody?: never
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[ name: string ]: unknown
+				}
+				content: {
+					'application/json': components[ 'schemas' ][ 'QueuePosition' ][]
 				}
 			}
 			/** @description Authentication required */

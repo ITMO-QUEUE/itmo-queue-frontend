@@ -1,81 +1,79 @@
 import { Bell, UserRound } from 'lucide-react'
-import { Link, useMatch } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useAuthStore } from '../../stores/useAuthStore'
 import { UIButton, UIButtonTone } from '../ui/UIButton'
-import { MyBreadcrumb } from './MyBreadcrumb'
 
-const roleLabels = {
-	student: 'Студент',
-	teacher: 'Преподаватель',
-	admin: 'Администратор'
+export const HeaderTitleWildcardDictionary: Record< string, string > = {
+	'/student/me/queues': 'Мои записи',
+	'/student/queues': 'Найти очередь',
+	'/student/queues/*': 'Очередь на защиту',
+	'*/history': 'История',
+	'*/profile': 'Профиль',
+	'/teacher/queues': 'Мои очереди',
+	'/teacher/queues/*': 'Управление сеансом',
+	'/admin/users/create': 'Пользователи / Создание аккаунта',
+	'/admin/users': 'Пользователи'
 }
 
-export const Header = () => {
-	const user = useAuthStore( state => state.user )
-	const isQueuePage = useMatch( '/student/queues/:queueId' )
-	const isMyQueuesPage = useMatch( '/student/me/*' )
+const getHeaderTitle = ( pathname: string ): string => {
+	const cleanPath =
+		pathname.length > 1 ? pathname.replace( /\/+$/, '' ) : pathname
 
-	if ( isQueuePage || isMyQueuesPage ) {
-		return (
-			<div className='flex w-full items-center justify-between gap-4 bg-bg-surface px-6 py-4 text-text-primary'>
-				<span className='text-subheading'>
-					{ isQueuePage ? 'Очередь на защиту' : 'Мои записи' }
-				</span>
+	const sortedEntries = Object.entries( HeaderTitleWildcardDictionary ).sort(
+		( [ patternA ], [ patternB ] ) => patternB.length - patternA.length
+	)
 
-				<div className='flex shrink-0 items-center gap-6'>
-					<UIButton
-						label='Уведомления'
-						tone={ UIButtonTone.GHOST }
-						icon={
-							<Bell
-								size={ 20 }
-								aria-hidden='true'
-							/>
-						}
-						iconOnly
-					/>
+	for ( const [ pattern, title ] of sortedEntries ) {
+		const regexPattern =
+			'^' +
+			pattern.replace( /[.+?^${}()|[\]\\]/g, '\\$&' ).replace( /\*/g, '.*' ) +
+			'$'
 
-					<Link
-						to='/student/profile'
-						className='flex items-center gap-2 text-label'
-					>
-						<UserRound
-							size={ 20 }
-							aria-hidden='true'
-						/>
-						Профиль
-					</Link>
-				</div>
-			</div>
-		)
+		if ( new RegExp( regexPattern ).test( cleanPath ) ) {
+			return title
+		}
 	}
 
-	const name = user?.name ?? 'Джон Дое'
-	const shownType = roleLabels[ user?.role ?? 'student' ]
-	const initials = name
-		.split( ' ' )
-		.map( part => part[ 0 ] )
-		.join( '' )
-		.toUpperCase()
+	return ''
+}
+
+const TRAILING_SLASHES = /\/+$/
+export const Header = () => {
+	const user = useAuthStore( state => state.user )
+	const { pathname } = useLocation()
+
+	const title = getHeaderTitle( pathname )
+	const profilePath = user?.role
+		? `/${ user.role }/profile`
+		: '/student/profile'
 
 	return (
-		<div className='grid w-full grid-cols-2 p-6'>
-			<div className='flex justify-start'>
-				<MyBreadcrumb />
-			</div>
+		<div className='flex w-full items-center justify-between gap-4 bg-bg-surface px-6 py-4 text-text-primary'>
+			<span className='text-subheading'>{ title }</span>
 
-			<div className='flex items-center justify-end gap-6 text-sm text-text-primary'>
+			<div className='flex shrink-0 items-center gap-6'>
 				<UIButton
 					label='Уведомления'
 					tone={ UIButtonTone.GHOST }
-					compact
+					icon={
+						<Bell
+							size={ 20 }
+							aria-hidden='true'
+						/>
+					}
+					iconOnly
 				/>
-				<div className='flex items-center justify-center rounded-full bg-bg-selected p-2 font-bold'>
-					{ initials }
-				</div>
-				<span>
-					{ name } · { shownType }
-				</span>
+
+				<Link
+					to={ profilePath }
+					className='flex items-center gap-2 text-label'
+				>
+					<UserRound
+						size={ 20 }
+						aria-hidden='true'
+					/>
+					Профиль
+				</Link>
 			</div>
 		</div>
 	)
