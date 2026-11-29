@@ -43,12 +43,12 @@ const QueueParticipantRow = ( {
 	isCurrent: boolean
 } ) => (
 	<li
-		className={ `grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-control border border-border-subtle px-4 py-3 sm:grid-cols-[2rem_minmax(0,1fr)_8rem_9rem] ${ isCurrent ? 'bg-bg-selected' : '' }` }
+		className={ `grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-control border border-border-subtle px-4 py-4.5 sm:grid-cols-[2rem_minmax(0,1fr)_8rem_9rem] ${ isCurrent ? 'bg-bg-selected' : '' }` }
 	>
 		<span className='text-label tabular-nums'>
 			{ participant.position ?? '—' }
 		</span>
-		<div className='min-w-0'>
+		<div className='flex min-w-0 flex-col gap-1'>
 			<p className='break-words text-label'>
 				{ participant.student_name }
 				{ isCurrent && ' · Вы' }

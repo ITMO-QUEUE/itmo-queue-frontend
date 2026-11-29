@@ -123,7 +123,9 @@ export const CancelQueueEntry = ( {
 	}
 
 	const blocked =
-		queue.stage === 'finished' || entry.status !== 'waiting' || entry.is_top3
+		queue.stage === 'finished' ||
+		entry.is_top3 ||
+		( queue.stage === 'active' && entry.status !== 'waiting' )
 
 	return (
 		<div className='flex flex-col items-start gap-3'>
