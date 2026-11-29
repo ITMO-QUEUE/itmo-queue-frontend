@@ -8,7 +8,7 @@ export type UIQueueCardProps = {
 	isNearest?: boolean
 	isMoveUsed?: boolean
 
-	studentQueue: StudentQueues
+	studentQueue: StudentQueue
 	
 
 	onOpenQueue: () => void
